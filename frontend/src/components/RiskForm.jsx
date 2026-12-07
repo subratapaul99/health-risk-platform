@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Loader2, Wand2, Calculator, UserCheck, AlertCircle, Mic, MicOff } from "lucide-react";
 import BmiCalculatorModal from "./BmiCalculatorModal.jsx";
 
@@ -78,6 +78,20 @@ export default function RiskForm({ userId, onResult, onError, initialValues }) {
   const [isBmiModalOpen, setIsBmiModalOpen] = useState(false);
   const [isListening, setIsListening] = useState(false);
   const [voiceFeedback, setVoiceFeedback] = useState("");
+
+  useEffect(() => {
+    if (!initialValues) return;
+    setValues({
+      pregnancies: initialValues.pregnancies ?? "",
+      glucose: initialValues.glucose ?? "",
+      blood_pressure: initialValues.blood_pressure ?? "",
+      skin_thickness: initialValues.skin_thickness ?? "",
+      insulin: initialValues.insulin ?? "",
+      bmi: initialValues.bmi ?? "",
+      diabetes_pedigree: initialValues.diabetes_pedigree ?? "",
+      age: initialValues.age ?? "",
+    });
+  }, [initialValues]);
 
   function parseSpokenText(text) {
     const lower = text.toLowerCase();

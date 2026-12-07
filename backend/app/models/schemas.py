@@ -105,6 +105,11 @@ class HistoryPoint(BaseModel):
     risk_score: float
     risk_band: str
     created_at: datetime.datetime
+    glucose: Optional[float] = None
+    bmi: Optional[float] = None
+    blood_pressure: Optional[float] = None
+    insulin: Optional[float] = None
+    age: Optional[float] = None
 
 
 class HistoryResponse(BaseModel):

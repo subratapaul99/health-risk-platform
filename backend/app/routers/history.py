@@ -4,7 +4,7 @@ from typing import List
 
 from fastapi import APIRouter, Depends, HTTPException, Response
 from sqlalchemy import select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 
 from app.db.database import get_db
 from app.db.models import HealthSubmission, Prediction
@@ -18,6 +18,7 @@ def get_history(user_id: str, db: Session = Depends(get_db)):
     rows = (
         db.execute(
             select(Prediction)
+            .options(joinedload(Prediction.submission))
             .where(Prediction.user_id == user_id)
             .order_by(Prediction.created_at.asc())
         )
@@ -33,6 +34,11 @@ def get_history(user_id: str, db: Session = Depends(get_db)):
                 risk_score=r.risk_score,
                 risk_band=r.risk_band,
                 created_at=r.created_at,
+                glucose=r.submission.glucose if r.submission else None,
+                bmi=r.submission.bmi if r.submission else None,
+                blood_pressure=r.submission.blood_pressure if r.submission else None,
+                insulin=r.submission.insulin if r.submission else None,
+                age=r.submission.age if r.submission else None,
             )
             for r in rows
         ],
@@ -44,6 +50,7 @@ def export_history_csv(user_id: str, db: Session = Depends(get_db)):
     predictions = (
         db.execute(
             select(Prediction)
+            .options(joinedload(Prediction.submission))
             .where(Prediction.user_id == user_id)
             .order_by(Prediction.created_at.desc())
         )
